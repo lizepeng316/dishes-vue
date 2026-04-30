@@ -3,7 +3,7 @@ import type { Dict,IngredientsSearchParam, Ingredients,Page } from '@/types'
 
 export const addIngredients = (form: Ingredients) => {
   return service<any,any,Ingredients>({
-    url:"/dishes-service/ingredients/add",
+    url:"/dishes-service/ingredients",
     method:'post',
     data:form
   })
@@ -41,6 +41,13 @@ export const getIngredientsList = (params: IngredientsSearchParam,pageNum: numbe
       pageSize,
       ...params
     }
+  })
+}
+
+export const getByType = (type: string) =>{
+  return service<Ingredients[],Ingredients[]>({
+    url: '/dishes-service/ingredients/getByType?type=' + type,
+    method: 'get'
   })
 }
 

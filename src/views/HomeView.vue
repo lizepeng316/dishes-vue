@@ -75,8 +75,8 @@
             <el-avatar src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"/>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item>Admin</el-dropdown-item>
-                <el-dropdown-item>退出</el-dropdown-item>
+                <el-dropdown-item>{{ tokenStore.USERNAME }}</el-dropdown-item>
+                <el-dropdown-item @click="logout">退出</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -94,9 +94,18 @@
 
 <script setup lang="ts">
 import {ref} from 'vue'
+import {userTokenStore} from "@/stores/userTokenStore";
+import router from '@/router'
+
+const tokenStore = userTokenStore()
 
 /* 是否折叠左侧边栏 */
 const isCollapse = ref(false)
+
+const logout = () => {
+  tokenStore.clear()
+  router.push('/login')
+}
 </script>
 
 <style scoped>

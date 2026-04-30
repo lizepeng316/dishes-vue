@@ -10,8 +10,14 @@ import router from './router'
 import './router/permission'
 
 const app = createApp(App)
-
-app.use(createPinia())
+// 创建 Pinia
+const store = createPinia()
+// 导入持久化插件
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
+// Pinia 安装持久化插件
+store.use(piniaPluginPersistedstate)
+// Vue 安装 Pinia
+app.use(store)
 app.use(router)
 
 import 'element-plus/dist/index.css'

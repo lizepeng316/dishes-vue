@@ -3,6 +3,7 @@ import {nextTick, onMounted, reactive, ref} from 'vue'
 import {getIngredientsList, getDictList, addIngredients, updateIngredients, deleteIngredients} from '@/api/dao'
 import type { IngredientsSearchParam, Ingredients, Dict } from '@/types'
 import {ElMessage, ElMessageBox, type FormRules, type UploadProps, type UploadUserFile} from "element-plus";
+import {userTokenStore} from "@/stores/userTokenStore";
 
 const base_url = import.meta.env.VITE_APP_BASE_API
 
@@ -174,6 +175,7 @@ listIngredients()
         </el-form-item>
         <el-form-item label="食材图片" prop="url">
           <el-upload
+              :headers="{Authorization:userTokenStore().JWT}"
               class="upload-demo"
               :action="base_url+'/dishes-service/upload/image'"
               :limit="limit"
