@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import {getByType} from "@/api/dao";
-import type {Dishes, DishesSearchParam, Ingredients, Cart} from "@/types";
+import type {Dishes, DishesSearchParam, Ingredients, Cart, OrderItem, OrderForm} from "@/types";
 import {ref, watch} from "vue";
 import {getDishesList} from "@/api/dishes";
 import {getCartList,saveOrUpdate,deleteCart} from "@/api/cart";
 import {ElMessage} from "element-plus";
+import {createOrder} from "@/api/order";
 //查村出三种食材列表
 const base_url = import.meta.env.VITE_APP_BASE_API
 const mainList = ref<Ingredients[]>([]);
@@ -81,6 +82,38 @@ const deleteDishes = async (id: number) => {
   }
 }
 
+const prepareTime = ref('')
+const disableDate = (time:Date) => {
+  return time < new Date()
+}
+const selectedCartList = ref<Cart[]>( [])
+
+const handleSelectedDishes = (cartList: Cart[]) => {
+  selectedCartList.value = cartList
+}
+const confirm = async () => {
+  let orderItems = selectedCartList.value.map(item => {
+    let orderItem:OrderItem = {
+      dishesId: item.dishesId,
+      dishesNum: item.count
+    }
+    return orderItem
+  })
+  let orderForm:OrderForm = {
+    prepareTime: prepareTime.value,
+    itemList: orderItems
+  }
+
+  await createOrder(orderForm)
+
+  let  dishesIds = selectedCartList.value.map(item => item.dishesId as  number)
+  await deleteCart(dishesIds)
+
+  cartList.value = cartList.value.filter(item => !dishesIds.includes(item.dishesId as  number))
+
+  ElMessage.success('下单成功')
+}
+
 listCart()
 listDishes()
 watch(queryFormData, (v1,v2) => {
@@ -98,6 +131,7 @@ const reset =() =>{
     <el-table
       :data="cartList"
       stripe
+      @selection-change="handleSelectedDishes"
       style="width: 100%;margin-bottom: 15px">
       <el-table-column type="selection" align="center"/>
       <el-table-column label="菜品Id" prop="dishesId" align="center"/>
@@ -118,6 +152,17 @@ const reset =() =>{
         </template>
       </el-table-column>
     </el-table>
+    <div style="display: flex;justify-content: flex-end;align-items: center">
+      <el-date-picker
+        type="date"
+        value-format="YYYY-MM-DD"
+        v-model="prepareTime"
+        placeholder="请选择预约时间"
+        :disabled-date="disableDate"
+        />
+      <el-divider direction="vertical"/>
+      <el-button type="primary" icon="Plus" @click="confirm" :disabled="!prepareTime || selectedCartList.length == 0">预制</el-button>
+    </div>
     <el-form inline ref="queryFormRef" :model="queryFormData" label-width="80px" size="small">
       <!--        选择主料-->
       <el-form-item label="主料" label-width="80px" size="large" style="width: 200px">
